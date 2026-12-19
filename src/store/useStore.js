@@ -43,7 +43,13 @@ const useStore = create((set) => ({
   selectItem: (id) => set({ selectedId: id }),
 
   updateItem: (id, patch) => set(state => ({
-    items: state.items.map(it => it.id === id ? { ...it, ...patch } : it)
+    items: state.items.map(it => {
+      if (it.id !== id) return it
+
+      const next = { ...patch }
+      if ('w' in next && (!Number.isFinite(next.w) || next.w <= 0)) delete next.w
+      return { ...it, ...next }
+    })
   })),
 
   removeItem: (id) => set(state => ({ items: state.items.filter(it => it.id !== id), selectedId: state.selectedId === id ? null : state.selectedId }))
