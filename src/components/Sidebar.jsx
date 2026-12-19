@@ -2,18 +2,7 @@ import React from 'react'
 import useStore from '../store/useStore'
 import * as THREE from 'three'
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter'
-
-function toUnit(valueMeters, unit){
-  if(unit === 'mm') return Math.round(valueMeters * 1000)
-  if(unit === 'cm') return Math.round(valueMeters * 100)
-  return Number(valueMeters.toFixed(3))
-}
-
-function fromUnit(value, unit){
-  if(unit === 'mm') return value / 1000
-  if(unit === 'cm') return value / 100
-  return value
-}
+import { parsePositiveDimension, toUnit } from '../lib/dimensions'
 
 export default function Sidebar(){
   const unit = useStore(s => s.unit)
@@ -71,9 +60,9 @@ export default function Sidebar(){
             <h4>Seleccionado: {selected.type}</h4>
             <label>Anchura ({unit}):
               <input type="number" value={toUnit(selected.w, unit)} onChange={e=>{
-                const v = Number(e.target.value)
-                if(Number.isFinite(v)) updateItem(selected.id, { w: fromUnit(v, unit) })
-              }} />
+                const width = parsePositiveDimension(e.target.value, unit)
+                if(width !== null) updateItem(selected.id, { w: width })
+              }} min="0" step="any" />
             </label>
             <div style={{marginTop:8}}>
               <button onClick={()=>removeItem(selected.id)}>Eliminar</button>
